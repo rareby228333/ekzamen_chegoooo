@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Технический разбор симуляции</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            color: #f1f5f9;
+            padding: 44px 24px;
+        }
+        .container { max-width: 920px; margin: 0 auto; }
+        h1 { font-size: 2rem; margin-bottom: 8px; text-align: center; color: #a5b4fc; font-weight: 600; }
+        .sub { text-align: center; margin-bottom: 36px; font-size: 0.95rem; opacity: 0.8; }
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-bottom: 28px; }
+        .card {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 22px;
+            border: 1px solid #334155;
+        }
+        .card h2 { font-size: 1.05rem; color: #818cf8; margin-bottom: 12px; }
+        .card p { font-size: 0.9rem; line-height: 1.65; margin-bottom: 10px; }
+        .card p:last-child { margin-bottom: 0; }
+        .card ul { margin-left: 20px; margin-top: 8px; }
+        .card li { font-size: 0.9rem; line-height: 1.65; margin-bottom: 6px; }
+        .wide { grid-column: 1 / -1; }
+        .rofl { font-size: 0.85rem; opacity: 0.9; font-style: italic; margin-top: 8px; }
+        code {
+            color: #86efac;
+            background: #334155;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.88rem;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px 16px; text-align: left; border: 1px solid #334155; }
+        th { background: #334155; color: #a5b4fc; }
+        tr:nth-child(even) { background: #0f172a; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Симулятор студента</h1>
+        <p class="sub">или как неразвиваемый прошёл три курса и не словил отчисление</p>
+          <img src="https://imagizer.imageshack.com/v2/800x600q70/921/HOifTd.jpg" width="300" height="200" alt="Картинка из интернета">
+          неразвиваемыый
+        <div class="card-grid">
+            <div class="card wide">
+                <h2>Суть</h2>
+                <p>Один студент, дни 1–454, каждый день вызывается <code>live(day)</code>. Три курса, экзамены в дни 150, 300, 450. Дошёл до курса 4 — <code>break</code>, выводятся оценки и посещения.</p>
+                <p class="rofl">Цикл до 455, но до 600+ дней мы не доживём — выпуск на 450.</p>
+            </div>
+    
+            <div class="card">
+                <h2>Класс teacher</h2>
+                <p><code>name = "Teacher"</code>. В симуляции не участвует — просто висит в коде для красоты.</p>
+                <p class="rofl">Типа «преподаватель есть», а дальше всё про студента.</p>
+            </div>
+
+            <div class="card">
+                <h2>Класс course</h2>
+                <p>Название, номер курса, метод <code>courseTeacher()</code> — по номеру возвращает Magomed_legenda, Sergey_legenda или Adilbek Erikovich. От него наследует <code>student</code>, поэтому у студента есть <code>courseNumber</code>.</p>
+                <p class="rofl">Легенды по курсам, без них никуда.</p>
+            </div>
+
+            <div class="card">
+                <h2>Класс student(course) 
+(его фото выше)</h2>
+                <p>Имя, <code>grade</code>, <code>classesArrived</code>, списки <code>grades</code> и <code>firstCourse</code> / <code>secondCourse</code> / <code>thirdCourse</code>. Вся магия — в <code>live(day)</code>.</p>
+                <p class="rofl">Да, студента зовут puk pukich. Да, объект в коде — lelele и он неразвиваемый собственной персоной. Живите с этим.</p>
+            </div>
+
+            <div class="card wide">
+                <h2>Что делает live(day)</h2>
+                <p><strong>1.</strong> Курс 0 → записались на первый, <code>courseNumber = 1</code>.</p>
+                <p><strong>2.</strong> <code>random.randint(1, 20) == 1</code> → пропуск. Иначе пошёл на пару, <code>classesArrived += 1</code>.</p>
+                <p><strong>3.</strong> День 150, 300 или 450? Тогда экзамен. Меньше 100 посещений — не сдал, счётчик в ноль, остаётся на курсе.</p>
+                <p><strong>4.</strong> Иначе оценка по таблице, при grade ≥ 3 — переход: посещения пишем в first/second/third course, <code>classesArrived = 0</code>, курс +1.</p>
+                <p class="rofl">1 из 20 — «сегодня посплю». Реалистично.</p>
+            </div>
+
+            <div class="card wide">
+                <h2>Оценки</h2>
+                <table>
+                    <tr><th>Пар пришёл</th><th>Оценка</th></tr>
+                    <tr><td>≥ 145</td><td>5</td></tr>
+                    <tr><td>&gt; 135</td><td>4</td></tr>
+                    <tr><td>&gt; 120</td><td>3.5</td></tr>
+                    <tr><td>&gt; 100</td><td>3</td></tr>
+                    <tr><td>&lt; 100</td><td>Не сдан</td></tr>
+                </table>
+                <p class="rofl">Ходи на пары — получишь баллы. Не ходи — пересдача.</p>
+            </div>
+
+            <div class="card">
+                <h2>Переходы</h2>
+                <p>День 150: 1→2. День 300: 2→3. День 450: 3→4 (выпуск). Всё только при grade ≥ 3. После перевода счётчик посещений обнуляется.</p>
+                <p class="rofl">Сдал — перевёлся. Не сдал — сиди на том же курсе.</p>
+            </div>
+
+            <div class="card">
+                <h2>Запуск</h2>
+                <p><code>lelele = student()</code>, цикл по дням. Если <code>courseNumber == 4</code> — печатаем оценки и посещения, <code>break</code>. Иначе <code>lelele.live(day)</code>. В конце — «устроился на работу, не пропускайте лекции».</p>
+                <p class="rofl">Мораль: не пропускайте. Код не врёт.</p>
+
+            </div>
+        </div>
+            <img src="https://imagizer.imageshack.com/v2/800x600q70/922/MXs2oA.jpg" width="300" height="200" alt="Картинка из интернета">
+      бульк
+    </div>
+</body>
+</html>
